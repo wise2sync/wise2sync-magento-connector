@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="creationlabs_wisexmlimport_task" resource="default" engine="innodb" comment="creationlabs_wisexmlimport_task Table">
+        <column name="task_id" xsi:type="int" unsigned="true" nullable="false" identity="true" comment="Task Id"/>
+        <column name="message" xsi:type="text" comment="Message"/>
+        <column name="profile_id" xsi:type="int" comment="Profile id of this task"/>
+        <column name="processed_amount" xsi:type="int" nullable="false" default="0" comment="Processed product amount"/>
+        <column name="imported_amount" xsi:type="int" nullable="false" default="0" comment="Imported product amount"/>
+        <column name="skipped_amount" xsi:type="int" nullable="false" default="0" comment="Skipped product amount"/>
+        <column name="disabled_amount" xsi:type="int" nullable="false" default="0" comment="Disabled product amount"/>
+        <column name="pid" xsi:type="int" comment="Task PID"/>
+        <column name="state" xsi:type="varchar" comment="Task state"/>
+        <column name="scheduled_at" xsi:type="timestamp" comment="Scheduled At"/>
+        <column name="executed_at" xsi:type="timestamp" comment="Executed At"/>
+        <column name="finished_at" xsi:type="timestamp" comment="Finished At"/>
+        <column name="created_at" xsi:type="timestamp" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Import task creation date" />
+        <column name="updated_at" xsi:type="timestamp" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Import task update date" />
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="task_id"/>
+        </constraint>
+    </table>
+
+	<table name="creationlabs_wisexmlimport_profile" resource="default" engine="innodb" comment="Wise2Sync Import Profile Table">
+		<column name="profile_id" xsi:type="int" padding="10" unsigned="true" nullable="false" identity="true" comment="Entity Id" />
+        <column name="name" xsi:type="varchar" comment="Profile name" />
+		<column name="status" xsi:type="smallint" nullable="false" comment="status" default="0" />
+		<column name="exporter_id" xsi:type="int" nullable="true" comment="exporter_id" unsigned="true" />
+        <column name="priority" xsi:type="int" nullable="false" default="0" comment="Import Profile priority" />
+		<column name="is_skip_without_images" xsi:type="smallint" nullable="false" comment="Skip products without images flag" default="1" />
+        <column name="image_update_interval_days" xsi:type="int" nullable="false" default="7"
+                comment="Interval in days to re-check product images for updates. 0 = always check, empty = always check." />
+        <column name="import_websites_list" xsi:type="varchar" comment="Website(s) to import products into" />
+        <column name="image_limit_per_product" xsi:type="int" nullable="true" comment="Image limit per product" />
+        <column name="cron" xsi:type="varchar" comment="Import Profile cron expression" />
+        <column name="import_mode" xsi:type="varchar" comment="Import Profile mode" nullable="false" default="add_update" />
+        <column name="import_attributes" xsi:type="varchar" comment="Attributes to import/update"/>
+        <column name="stock_source_code" xsi:type="varchar" comment="Import stock to source"/>
+        <column name="is_reset_other_sources" xsi:type="smallint" nullable="false" default="0" comment="Reset other source stocks to 0"/>
+        <column name="sources_to_reset" xsi:type="varchar" comment="Selected sources to reset stocks to 0"/>
+        <column name="is_auto_enable_products" xsi:type="smallint" nullable="false" default="1" comment="Enable product when creating/updating products"/>
+        <column name="created_at" xsi:type="timestamp" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Import profile creation date" />
+        <column name="updated_at" xsi:type="timestamp" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Import profile update date" />
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="profile_id"/>
+        </constraint>
+	</table>
+
+    <table name="creationlabs_wisexmlimport_images" resource="default" engine="innodb" comment="Wise2Sync Import Image Table">
+        <column name="image_id" xsi:type="int" padding="10" unsigned="true" nullable="false" identity="true" comment="Image ID" />
+        <column name="name" xsi:type="varchar" comment="Image name" />
+        <column name="added_at" xsi:type="timestamp" comment="Date comes from CSV (media_gallery/added_at)"/>
+        <column name="product_sku" xsi:type="varchar" length="64" nullable="true" comment="SKU of the product this image belongs to" />
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="image_id"/>
+        </constraint>
+
+        <index referenceId="WISEXML_IMAGE_SKU_IDX">
+            <column name="product_sku"/>
+        </index>
+    </table>
+
+    <table name="creationlabs_wisexmlimport_image_queue" resource="default" engine="innodb" comment="WiseXml Import Image Queue">
+        <column xsi:type="int" name="queue_id" unsigned="true" nullable="false" identity="true" comment="ID"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" comment="SKU"/>
+        <column xsi:type="text" name="image_list" nullable="false" comment="JSON-encoded image list"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated at"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="queue_id"/>
+        </constraint>
+
+        <constraint xsi:type="unique" referenceId="UNIQ_SKU">
+            <column name="sku"/>
+        </constraint>
+    </table>
+</schema>

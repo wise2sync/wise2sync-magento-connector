@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <wisexmlimport>
+            <general>
+                <status>0</status>
+                <is_task_cleanup>0</is_task_cleanup>
+                <min_file_line_count>100</min_file_line_count>
+                <max_file_line_count>2000</max_file_line_count>
+            </general>
+            <api>
+                <url>https://app.wise2sync.com/api</url>
+            </api>
+            <disable>
+                <is_disable_old_products>0</is_disable_old_products>
+                <product_disable_time_value>1</product_disable_time_value>
+                <product_disable_time_scale>HOUR</product_disable_time_scale>
+            </disable>
+            <out_of_stock>
+                <enable_out_of_stocking>0</enable_out_of_stocking>
+            </out_of_stock>
+            <advanced>
+                <should_download_additional_images>0</should_download_additional_images>
+                <image_queue_waiting_period>7</image_queue_waiting_period>
+                <is_keep_csv>0</is_keep_csv>
+                <is_log_attributes>0</is_log_attributes>
+                <is_log_images>0</is_log_images>
+                <is_log_product_data>0</is_log_product_data>
+            </advanced>
+        </wisexmlimport>
+    </default>
+</config>

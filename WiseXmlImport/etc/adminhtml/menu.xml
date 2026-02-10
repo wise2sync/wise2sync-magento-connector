@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+	<menu>
+        <add id="CreationLabs_WiseXmlImport::wisexmlimport_import"
+             title="Import"
+             module="CreationLabs_WiseXmlImport"
+             sortOrder="10"
+             resource="CreationLabs_WiseXmlImport::wisexmlimport"
+             parent="CreationLabs_WiseXml::wisexml"
+        />
+
+        <add id="CreationLabs_WiseXmlImport::wisexmlimport_profiles"
+             title="Profiles"
+             module="CreationLabs_WiseXmlImport"
+             sortOrder="10"
+             resource="CreationLabs_WiseXmlImport::Profile"
+             parent="CreationLabs_WiseXmlImport::wisexmlimport_import"
+             action="wisexmlimport/profile/index"
+        />
+
+        <add id="CreationLabs_WiseXmlImport::wisexmlimport_tasks"
+             title="Tasks"
+             module="CreationLabs_WiseXmlImport"
+             sortOrder="20"
+             resource="CreationLabs_WiseXmlImport::Task"
+             parent="CreationLabs_WiseXmlImport::wisexmlimport_import"
+             action="wisexmlimport/task/index"
+        />
+
+        <add id="CreationLabs_WiseXmlImport::wisexmlimport_configuration"
+             title="Configuration"
+             module="CreationLabs_WiseXmlImport"
+             sortOrder="30"
+             resource="CreationLabs_WiseXmlImport::Configuration"
+             parent="CreationLabs_WiseXmlImport::wisexmlimport_import"
+             action="adminhtml/system_config/edit/section/wisexmlimport"
+        />
+	</menu>
+</config>

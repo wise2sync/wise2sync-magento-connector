@@ -1,0 +1,10 @@
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="catalog_product_delete_after">
+        <observer name="delete_related_import_images"
+                  instance="CreationLabs\WiseXmlImport\Observer\DeleteProductImagesObserver" />
+    </event>
+    <event name="catalog_product_save_before">
+        <observer name="wisexml_cleanup_removed_images"
+                  instance="CreationLabs\WiseXmlImport\Observer\CleanupRemovedImagesOnSave"/>
+    </event>
+</config>

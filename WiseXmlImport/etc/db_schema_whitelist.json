@@ -1,0 +1,64 @@
+{
+    "creationlabs_wisexmlimport_task": {
+        "column": {
+            "task_id": true,
+            "message": true,
+            "profile_id": true,
+            "processed_amount": true,
+            "imported_amount": true,
+            "skipped_amount": true,
+            "disabled_amount": true,
+            "pid": true,
+            "scheduled_at": true,
+            "executed_at": true,
+            "finished_at": true,
+            "state": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "creationlabs_wisexmlimport_profile": {
+        "column": {
+            "profile_id": true,
+            "name": true,
+            "status": true,
+            "exporter_id": true,
+            "priority": true,
+            "is_skip_without_images": true,
+            "image_update_interval_days": true,
+            "import_websites_list": true,
+            "image_limit_per_product": true,
+            "cron": true,
+            "created_at": true,
+            "updated_at": true,
+            "import_mode": true,
+            "import_attributes": true,
+            "stock_source_code": true,
+            "is_reset_other_sources": true,
+            "sources_to_reset": true,
+            "is_auto_enable_products": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "creationlabs_wisexmlimport_images": {
+        "column": {
+            "image_id": true,
+            "name": true,
+            "added_at": true,
+            "product_sku": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "CREATIONLABS_WISEXMLIMPORT_IMAGES_NAME": true
+        },
+        "index": {
+            "IDX_27A6CF5D4F75DA44237E342DAEFD1C2E": true,
+            "CREATIONLABS_WISEXMLIMPORT_IMAGES_PRODUCT_SKU": true
+        }
+    }
+}

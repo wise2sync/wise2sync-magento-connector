@@ -1,0 +1,7 @@
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework-message-queue:etc/queue.xsd">
+    <broker topic="wisexmlimport.downloadimages" exchange="magento-db" type="db">
+        <queue name="wisexmlimport.downloadimages"
+               consumer="wisexmlimport.downloadimages"
+               handler="CreationLabs\WiseXmlImport\Model\Image\Downloader\Consumer::process"/>
+    </broker>
+</config>

@@ -1,0 +1,317 @@
+<?xml version="1.0" ?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- General -->
+    <preference for="CreationLabs\WiseXmlImport\Api\ConfigInterface" type="CreationLabs\WiseXmlImport\Model\Config" />
+    <preference for="CreationLabs\WiseXmlImport\Api\ApiInterface" type="CreationLabs\WiseXmlImport\Model\Api" />
+
+    <!-- Profile -->
+	<preference for="CreationLabs\WiseXmlImport\Api\ProfileRepositoryInterface" type="CreationLabs\WiseXmlImport\Model\ProfileRepository"/>
+	<preference for="CreationLabs\WiseXmlImport\Api\Data\ProfileInterface" type="CreationLabs\WiseXmlImport\Model\Profile"/>
+    <preference for="CreationLabs\WiseXmlImport\Api\Data\ProfileSearchResultsInterface" type="CreationLabs\WiseXmlImport\Model\ProfileSearchResults"/>
+
+    <!-- Task -->
+    <preference for="CreationLabs\WiseXmlImport\Api\TaskRepositoryInterface" type="CreationLabs\WiseXmlImport\Model\TaskRepository"/>
+    <preference for="CreationLabs\WiseXmlImport\Api\Data\TaskInterface" type="CreationLabs\WiseXmlImport\Model\Task"/>
+    <preference for="CreationLabs\WiseXmlImport\Api\Data\TaskSearchResultsInterface" type="CreationLabs\WiseXmlImport\Model\TaskSearchResults"/>
+
+    <!-- Task Manager -->
+    <preference for="CreationLabs\WiseXmlImport\Api\TaskManagerInterface" type="CreationLabs\WiseXmlImport\Model\TaskManager" />
+
+    <!-- Image download / manager -->
+    <preference for="CreationLabs\WiseXmlImport\Api\ImageDownloaderInterface" type="CreationLabs\WiseXmlImport\Model\Image\Downloader" />
+
+    <!-- Attribute Manager -->
+    <preference for="CreationLabs\WiseXmlImport\Api\AttributeManagerInterface" type="CreationLabs\WiseXmlImport\Model\AttributeManager" />
+
+    <!-- Old product disabler -->
+    <preference for="CreationLabs\WiseXmlImport\Api\ProductDisableInterface" type="CreationLabs\WiseXmlImport\Model\Product\Disable" />
+
+    <!-- Import -->
+    <preference for="CreationLabs\WiseXmlImport\Api\ImportManagerInterface" type="CreationLabs\WiseXmlImport\Model\ImportManager" />
+    <preference for="CreationLabs\WiseXmlImport\Api\ImportInterface" type="CreationLabs\WiseXmlImport\Model\Import" />
+
+    <type name="CreationLabs\WiseXmlImport\Model\QueueCleaner" />
+
+    <!-- Plugins -->
+    <type name="Magento\CatalogImportExport\Model\Import\Uploader">
+        <plugin name="CreationLabs_WiseXmlImport::image_uploader_fixer" type="CreationLabs\WiseXmlImport\Plugin\Magento\CatalogImportExport\Model\Import\UploaderPlugin"/>
+    </type>
+
+    <!-- CLI Commands -->
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="wiseImportScheduleAll" xsi:type="object">CreationLabs\WiseXmlImport\Console\Task\ScheduleAll</item>
+                <item name="wiseImportScheduleNow" xsi:type="object">CreationLabs\WiseXmlImport\Console\Task\ScheduleNow</item>
+                <item name="wiseImportRunScheduled" xsi:type="object">CreationLabs\WiseXmlImport\Console\Task\RunScheduled</item>
+                <item name="wiseImportRunTask" xsi:type="object">CreationLabs\WiseXmlImport\Console\Task\RunTask</item>
+                <item name="wiseImportUnflag" xsi:type="object">CreationLabs\WiseXmlImport\Console\Task\Unflag</item>
+                <item name="wiseImportRunProfile" xsi:type="object">CreationLabs\WiseXmlImport\Console\Profile\RunNow</item>
+                <item name="wiseImportProductRemove" xsi:type="object">CreationLabs\WiseXmlImport\Console\Product\Remove</item>
+                <item name="wiseImportProductDisableOld" xsi:type="object">CreationLabs\WiseXmlImport\Console\Product\Disable</item>
+                <item name="wiseImageRun" xsi:type="object">CreationLabs\WiseXmlImport\Console\Image\Download</item>
+                <item name="wiseImageUnflag" xsi:type="object">CreationLabs\WiseXmlImport\Console\Image\Unflag</item>
+                <item name="wiseImageClear" xsi:type="object">CreationLabs\WiseXmlImport\Console\Image\Clear</item>
+                <item name="wiseCategoryClear" xsi:type="object">CreationLabs\WiseXmlImport\Console\Categories\Clear</item>
+                <item name="wiseImportChunk" xsi:type="object">CreationLabs\WiseXmlImport\Console\Import\ImportChunkCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- Profile entity -->
+	<virtualType name="CreationLabs\WiseXmlImport\Model\ResourceModel\Profile\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+		<arguments>
+			<argument name="mainTable" xsi:type="string">creationlabs_wisexmlimport_profile</argument>
+			<argument name="resourceModel" xsi:type="string">CreationLabs\WiseXmlImport\Model\ResourceModel\Profile\Collection</argument>
+		</arguments>
+	</virtualType>
+
+	<type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+		<arguments>
+			<argument name="collections" xsi:type="array">
+				<item name="creationlabs_wisexmlimport_profile_listing_data_source" xsi:type="string">CreationLabs\WiseXmlImport\Model\ResourceModel\Profile\Grid\Collection</item>
+			</argument>
+		</arguments>
+	</type>
+
+    <!-- Task entity -->
+    <virtualType name="CreationLabs\WiseXmlImport\Model\ResourceModel\Task\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">creationlabs_wisexmlimport_task</argument>
+            <argument name="resourceModel" xsi:type="string">CreationLabs\WiseXmlImport\Model\ResourceModel\Task</argument>
+        </arguments>
+    </virtualType>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="creationlabs_wisexmlimport_task_listing_data_source" xsi:type="string">CreationLabs\WiseXmlImport\Model\ResourceModel\Task\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- Custom logger for API logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ApiLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\Api</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Import logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ImportLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\Import</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Import Product data logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ProductDataLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ProductData</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Import Attribute data logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\AttributeDataLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\AttributeData</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Product Disable logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ProductDisableLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ProductDisable</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Product Remove logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ProductRemoveLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ProductRemove</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Image Download logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ImageDownloadLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ImageDownload</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Image Download Consumer logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ImageDownloadConsumerLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ImageDownloadConsumer</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Image Download Consumer logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\ImageDeleteLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ImageDelete</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger for Category actions logs -->
+    <virtualType name="CreationLabs\WiseXmlImport\CategoryLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">wise2sync_import</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\Category</item>
+                <item name="throwOnError" xsi:type="object">CreationLabs\WiseXmlImport\Model\Log\Handler\ThrowOnError</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Custom logger implementation -->
+    <type name="CreationLabs\WiseXmlImport\Model\Api">
+        <arguments>
+            <argument name="logger" xsi:type="object">CreationLabs\WiseXmlImport\ApiLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Import">
+        <arguments>
+            <argument name="logger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+            <argument name="productDataLogger" xsi:type="object">CreationLabs\WiseXmlImport\ProductDataLogger</argument>
+            <argument name="resourceConnection" xsi:type="object">Magento\Framework\App\ResourceConnection</argument>
+            <argument name="categoryManager" xsi:type="object">CreationLabs\WiseXmlImport\Model\CategoryManager</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\File\FileManager">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\AttributeManager">
+        <arguments>
+            <argument name="logger" xsi:type="object">CreationLabs\WiseXmlImport\AttributeDataLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Product\Remove">
+        <arguments>
+            <argument name="logger" xsi:type="object">CreationLabs\WiseXmlImport\ProductRemoveLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Product\Disable">
+        <arguments>
+            <argument name="logger" xsi:type="object">CreationLabs\WiseXmlImport\ProductDisableLogger</argument>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Product\ProductEnabler" />
+
+    <type name="CreationLabs\WiseXmlImport\Model\Image\ImageManager">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+            <argument name="imageDeleteLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImageDeleteLogger</argument>
+            <argument name="imageDownloadLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImageDownloadLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Image\Downloader">
+        <arguments>
+            <argument name="imageDownloadLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImageDownloadLogger</argument>
+            <argument name="imageCollectionFactory" xsi:type="object">CreationLabs\WiseXmlImport\Model\ResourceModel\Image\CollectionFactory</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Image\DownloadImage">
+        <arguments>
+            <argument name="imageDownloadLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImageDownloadLogger</argument>
+            <argument name="productRepository" xsi:type="object">Magento\Catalog\Api\ProductRepositoryInterface</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Image\Downloader\Consumer">
+        <arguments>
+            <argument name="logger" xsi:type="object">CreationLabs\WiseXmlImport\ImageDownloadConsumerLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Import\ImportHelper">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Import\PerformanceTracker">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\Product\ProductPreparer">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+            <argument name="productDataLogger" xsi:type="object">CreationLabs\WiseXmlImport\ProductDataLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Observer\CleanupRemovedImagesOnSave">
+        <arguments>
+            <argument name="imageDeleteLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImageDeleteLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\ImportRunner">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\TaskManager">
+        <arguments>
+            <argument name="importLogger" xsi:type="object">CreationLabs\WiseXmlImport\ImportLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="CreationLabs\WiseXmlImport\Model\CategoryManager">
+        <arguments>
+            <argument name="categoryLogger" xsi:type="object">CreationLabs\WiseXmlImport\CategoryLogger</argument>
+        </arguments>
+    </type>
+
+</config>

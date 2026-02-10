@@ -1,0 +1,5 @@
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Communication/etc/communication.xsd">
+    <topic name="wisexmlimport.downloadimages" request="string">
+        <handler name="wisexmlimport.downloadimages" type="CreationLabs\WiseXmlImport\Model\Image\Downloader\Consumer" method="process" />
+    </topic>
+</config>

@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="wisexmlimport" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+            <class>separator-top</class>
+            <label>Product import</label>
+            <tab>creationlabs</tab>
+            <resource>CreationLabs_WiseXmlImport::Configuration</resource>
+
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General Configuration</label>
+
+                <field id="status" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Import status</label>
+                    <source_model>Magento\Config\Model\Config\Source\Enabledisable</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Enable or disable all imports.<br/>
+<b>Default:</b> Disable
+    ]]></comment>
+                </field>
+
+                <field id="is_task_cleanup" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Enable task cleanup</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Enable or disable import task cleanup.<br/>
+If enabled, tasks that were completed at least 10 hours ago will be deleted.<br/>
+<b>Default:</b> No
+    ]]></comment>
+                </field>
+
+                <field id="min_file_line_count" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Minimum product count in single iteration</label>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Due to intense import process, it must be split into smaller batches,<br/>
+select min product count in batch<br/>
+(optimal min count is 100, usually this will be applied when Media part is planed to updated, with update mode <b>[1]</b>,<b>[3]</b> and <b>[5]</b>)
+    ]]></comment>
+                    <validate>required-entry validate-number validate-zero-or-greater</validate>
+                    <frontend_class>validate-number validate-zero-or-greater</frontend_class>
+                </field>
+
+                <field id="max_file_line_count" translate="label" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Maximum product count in single iteration</label>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Due to intense import process, it must be split into smaller batches,<br/>
+select max product count in batch<br/>
+(optimal max count is 2000)
+    ]]></comment>
+                    <validate>required-entry validate-number validate-zero-or-greater</validate>
+                    <frontend_class>validate-number validate-zero-or-greater</frontend_class>
+                </field>
+
+            </group>
+
+            <group id="api" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>API Configuration</label>
+
+                <field id="access_token" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Access Token</label>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Access token to the Wise2Sync system
+    ]]></comment>
+                    <validate>required-entry</validate>
+                </field>
+            </group>
+
+            <group id="disable" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Product disabling Settings</label>
+
+                <field id="is_disable_old_products" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Disable old products</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+If set to "Yes" - enables old product disabling after each import session.<br/>
+<b>Caution:</b> This will disable all products that have been updated by Wise2Sync, even those which only had their stocks updated from Wise2Sync.<br/>
+<b>Default:</b> No
+    ]]></comment>
+                </field>
+
+                <field id="product_disable_time_value" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Disable all Wise2Sync imported/updated products that are older than</label>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Time value (integer).<br/>
+<b>Default:</b> 1
+    ]]></comment>
+                    <validate>required-entry</validate>
+                </field>
+
+                <field id="product_disable_time_scale" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label><![CDATA[&nbsp;]]></label>
+                    <source_model>CreationLabs\WiseXmlImport\Model\Config\Source\TimeScale</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+Time scale.<br/>
+<b>Default:</b> HOUR
+    ]]></comment>
+                </field>
+            </group>
+
+            <group id="out_of_stock" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Product Out-of-Stock Settings</label>
+
+                <field id="enable_out_of_stocking" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Mark old products as Out of Stock</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+If set to "Yes" – products that haven't been updated will be marked as OUT OF STOCK and their quantities set to 0.<br/>
+<b>Default:</b> No.
+    ]]></comment>
+                </field>
+            </group>
+
+            <group id="advanced" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Advanced Configuration</label>
+                <comment>These settings are reserved for developers only.</comment>
+
+                <field id="should_download_additional_images" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Download additional images ?</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+When set to "Yes", additional images are downloaded in the background.<br/>
+When set to "No", only the main image is downloaded.<br/>
+<b>Default:</b> No.
+    ]]></comment>
+                </field>
+
+                <field id="image_queue_waiting_period" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Image queue lifetime (days)</label>
+
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+
+                    <comment><![CDATA[
+<b>Downloads extra images in the background using a queue.</b><br/><br/>
+
+Set how many days images are allowed to stay in the queue:<br/>
+<ul>
+  <li><b>3 days</b> — normal imports (mostly updates)</li>
+  <li><b>10+ days</b> — large imports with many new products</li>
+</ul>
+
+<b>Note:</b> queue is processed in order. If you set a very long period and the queue becomes large,
+newly imported products may wait longer for images.<br/><br/>
+
+After <b>X</b> days, queued image records are removed.<br/>
+If products are still missing images:<br/>
+<ol>
+  <li>Check the product was created/updated more than <b>X</b> days ago.</li>
+  <li>If yes — run import mode <b>[3]</b> or <b>[5]</b> to re-queue/update images.</li>
+  <li>If no — wait until downloads catch up.</li>
+</ol>
+    ]]></comment>
+
+                    <validate>required-entry validate-number validate-zero-or-greater</validate>
+                    <frontend_class>validate-number validate-zero-or-greater</frontend_class>
+                </field>
+
+
+                <field id="is_keep_csv" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Keep current CSV file</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+If set to "Yes" - current downloaded CSV file will be kept and not overwritten when running import.<br/>
+<b>Default:</b> No
+    ]]></comment>
+                </field>
+
+                <field id="is_log_attributes" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Log attribute import</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+If set to "Yes" - will log attribute import information to var/log/wise_xml.log.<br/>
+<b>Default:</b> No
+    ]]></comment>
+                </field>
+
+                <field id="is_log_images" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Log image downloads</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+If set to "Yes" - will log image download information to var/log/wise_xml.log.<br/>
+<b>Default:</b> No
+    ]]></comment>
+                </field>
+
+                <field id="is_log_product_data" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Log product data to be imported</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <frontend_model>CreationLabs\WiseXmlImport\Block\Adminhtml\System\Config\Form\Field\HtmlComment</frontend_model>
+                    <comment><![CDATA[
+If set to "Yes" - will log product import data information to var/log/wise_xml.log.<br/>
+<b>Default:</b> No
+    ]]></comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

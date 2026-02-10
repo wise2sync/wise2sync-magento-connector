@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+	<acl>
+		<resources>
+			<resource id="Magento_Backend::admin">
+                <resource id="CreationLabs_WiseXml::wisexml">
+                    <resource id="CreationLabs_WiseXmlImport::wisexmlimport" title="Wise2Sync Import">
+                        <resource id="CreationLabs_WiseXmlImport::Profile" title="Import Profiles" sortOrder="10">
+                            <resource id="CreationLabs_WiseXmlImport::Profile_save" title="Save Import Profile" sortOrder="10" />
+                            <resource id="CreationLabs_WiseXmlImport::Profile_delete" title="Delete Import Profile" sortOrder="20" />
+                            <resource id="CreationLabs_WiseXmlImport::Profile_update" title="Update Import Profile" sortOrder="30" />
+                            <resource id="CreationLabs_WiseXmlImport::Profile_view" title="View Import Profile" sortOrder="40" />
+                        </resource>
+
+                        <resource id="CreationLabs_WiseXmlImport::Task" title="Import Tasks" sortOrder="20" />
+
+                        <resource id="CreationLabs_WiseXmlImport::Configuration" title="Import Configuration" sortOrder="30" />
+                    </resource>
+                </resource>
+            </resource>
+		</resources>
+	</acl>
+</config>

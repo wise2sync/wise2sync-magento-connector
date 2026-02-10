@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CreationLabs\WiseXmlImport\Model\ResourceModel;
+
+use Magento\Framework\Model\ResourceModel\Db\AbstractDb;
+use Magento\Framework\Model\ResourceModel\Db\Context;
+
+class Image extends AbstractDb
+{
+    public function __construct(
+        Context $context
+    ) {
+        parent::__construct($context);
+    }
+
+    protected function _construct()
+    {
+        $this->_init('creationlabs_wisexmlimport_images', 'image_id');
+    }
+}
