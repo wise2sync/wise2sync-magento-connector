@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <!-- Wise2Sync menu -->
+
+        <add id="CreationLabs_WiseXml::wisexml"
+             title="Wise2Sync"
+             module="CreationLabs_WiseXml"
+             sortOrder="999"
+             resource="CreationLabs_WiseXml::wisexml"
+        />
+
+
+    </menu>
+</config>

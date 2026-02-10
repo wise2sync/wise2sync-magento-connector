@@ -1,0 +1,16 @@
+.admin__menu .item-wisexml.level-0 > a {
+    min-height: 4.7rem;
+}
+
+.admin__menu .item-wisexml.level-0 > a:before {
+    background-image: url(../images/wise2sync_logo_white.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center center;
+    content: "";
+    height: 2.2rem;
+}
+
+.admin__menu .item-wisexml.level-0 > a > span {
+    display: none;
+}

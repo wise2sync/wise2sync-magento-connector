@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Flag Manager -->
+    <preference for="CreationLabs\WiseXml\Api\FlagManagerInterface" type="CreationLabs\WiseXml\Model\FlagManager" />
+
+    <type name="CreationLabs\WiseXml\Model\ProductAttributes\Options">
+        <arguments>
+            <argument name="excludedAttributes" xsi:type="array">
+                <item name="sku" xsi:type="string">sku</item>
+                <item name="custom_design" xsi:type="string">custom_design</item>
+                <item name="custom_design_from" xsi:type="string">custom_design_from</item>
+                <item name="custom_design_to" xsi:type="string">custom_design_to</item>
+                <item name="custom_layout" xsi:type="string">custom_layout</item>
+                <item name="custom_layout_update" xsi:type="string">custom_layout_update</item>
+                <item name="custom_layout_update_file" xsi:type="string">custom_layout_update_file</item>
+                <item name="category_gear" xsi:type="string">category_gear</item>
+                <item name="created_at" xsi:type="string">created_at</item>
+                <item name="updated_at" xsi:type="string">updated_at</item>
+                <item name="gift_message_available" xsi:type="string">gift_message_available</item>
+                <item name="has_options" xsi:type="string">has_options</item>
+                <item name="image" xsi:type="string">image</item>
+                <item name="image_label" xsi:type="string">image_label</item>
+                <item name="small_image" xsi:type="string">small_image</item>
+                <item name="small_image_label" xsi:type="string">small_image_label</item>
+                <item name="swatch_image" xsi:type="string">swatch_image</item>
+                <item name="thumbnail" xsi:type="string">thumbnail</item>
+                <item name="thumbnail_label" xsi:type="string">thumbnail_label</item>
+                <item name="links_exist" xsi:type="string">links_exist</item>
+                <item name="links_purchased_separately" xsi:type="string">links_purchased_separately</item>
+                <item name="links_title" xsi:type="string">links_title</item>
+                <item name="merchant_center_category" xsi:type="string">merchant_center_category</item>
+                <item name="meta_description" xsi:type="string">meta_description</item>
+                <item name="meta_keyword" xsi:type="string">meta_keyword</item>
+                <item name="meta_title" xsi:type="string">meta_title</item>
+                <item name="msrp_display_actual_price_type" xsi:type="string">msrp_display_actual_price_type</item>
+                <item name="old_id" xsi:type="string">old_id</item>
+                <item name="options_container" xsi:type="string">options_container</item>
+                <item name="page_layout" xsi:type="string">page_layout</item>
+                <item name="pattern" xsi:type="string">pattern</item>
+                <item name="price_type" xsi:type="string">price_type</item>
+                <item name="price_view" xsi:type="string">price_view</item>
+                <item name="required_options" xsi:type="string">required_options</item>
+                <item name="samples_title" xsi:type="string">samples_title</item>
+                <item name="shipment_type" xsi:type="string">shipment_type</item>
+                <item name="sku_type" xsi:type="string">sku_type</item>
+                <item name="ts_country_of_origin" xsi:type="string">ts_country_of_origin</item>
+                <item name="ts_dimensions_height" xsi:type="string">ts_dimensions_height</item>
+                <item name="ts_dimensions_length" xsi:type="string">ts_dimensions_length</item>
+                <item name="ts_dimensions_width" xsi:type="string">ts_dimensions_width</item>
+                <item name="ts_hs_code" xsi:type="string">ts_hs_code</item>
+                <item name="ts_packaging_id" xsi:type="string">ts_packaging_id</item>
+                <item name="ts_packaging_type" xsi:type="string">ts_packaging_type</item>
+                <item name="url_path" xsi:type="string">url_path</item>
+                <item name="wise_xml_updated_at" xsi:type="string">wise_xml_updated_at</item>
+                <item name="special_price" xsi:type="string">special_price</item>
+                <item name="special_to_date" xsi:type="string">special_to_date</item>
+                <item name="special_from_date" xsi:type="string">special_from_date</item>
+                <item name="tier_price" xsi:type="string">tier_price</item>
+                <item name="quantity_and_stock_status" xsi:type="string">quantity_and_stock_status</item>
+            </argument>
+        </arguments>
+    </type>
+</config>
