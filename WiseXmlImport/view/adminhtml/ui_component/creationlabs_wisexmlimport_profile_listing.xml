@@ -1,0 +1,167 @@
+<?xml version="1.0" ?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+	<argument name="data" xsi:type="array">
+		<item name="js_config" xsi:type="array">
+			<item name="provider" xsi:type="string">creationlabs_wisexmlimport_profile_listing.creationlabs_wisexmlimport_profile_listing_data_source</item>
+		</item>
+	</argument>
+
+	<settings>
+		<spinner>creationlabs_wisexmlimport_profile_columns</spinner>
+
+		<deps>
+			<dep>creationlabs_wisexmlimport_profile_listing.creationlabs_wisexmlimport_profile_listing_data_source</dep>
+		</deps>
+
+		<buttons>
+			<button name="add">
+				<url path="*/*/new"/>
+				<class>primary</class>
+				<label translate="true">Add new Profile</label>
+			</button>
+		</buttons>
+	</settings>
+
+	<dataSource name="creationlabs_wisexmlimport_profile_listing_data_source" component="Magento_Ui/js/grid/provider">
+		<settings>
+			<storageConfig>
+				<param name="indexField" xsi:type="string">profile_id</param>
+			</storageConfig>
+			<updateUrl path="mui/index/render"/>
+		</settings>
+
+		<aclResource>CreationLabs_WiseXmlImport::Profile</aclResource>
+
+		<dataProvider name="creationlabs_wisexmlimport_profile_listing_data_source" class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider">
+			<settings>
+				<requestFieldName>id</requestFieldName>
+				<primaryFieldName>profile_id</primaryFieldName>
+			</settings>
+		</dataProvider>
+	</dataSource>
+
+	<listingToolbar name="listing_top">
+		<settings>
+			<sticky>true</sticky>
+		</settings>
+
+		<bookmark name="bookmarks"/>
+		<columnsControls name="columns_controls"/>
+		<filters name="listing_filters"/>
+		<paging name="listing_paging"/>
+	</listingToolbar>
+
+	<columns name="creationlabs_wisexmlimport_profile_columns">
+		<settings>
+			<editorConfig>
+				<param name="selectProvider" xsi:type="string">creationlabs_wisexmlimport_profile_listing.creationlabs_wisexmlimport_profile_listing.creationlabs_wisexmlimport_profile_columns.ids</param>
+				<param name="enabled" xsi:type="boolean">true</param>
+				<param name="indexField" xsi:type="string">profile_id</param>
+				<param name="clientConfig" xsi:type="array">
+					<item name="saveUrl" xsi:type="url" path="creationlabs_wisexmlimport/Profile/inlineEdit"/>
+					<item name="validateBeforeSave" xsi:type="boolean">false</item>
+				</param>
+			</editorConfig>
+
+			<childDefaults>
+				<param name="fieldAction" xsi:type="array">
+					<item name="provider" xsi:type="string">creationlabs_wisexmlimport_profile_listing.creationlabs_wisexmlimport_profile_listing.creationlabs_wisexmlimport_profile_columns_editor</item>
+					<item name="target" xsi:type="string">startEdit</item>
+
+					<item name="params" xsi:type="array">
+						<item name="0" xsi:type="string">${ $.$data.rowIndex }</item>
+						<item name="1" xsi:type="boolean">true</item>
+					</item>
+				</param>
+			</childDefaults>
+		</settings>
+
+		<selectionsColumn name="ids">
+			<settings>
+				<indexField>profile_id</indexField>
+			</settings>
+		</selectionsColumn>
+
+		<column name="profile_id">
+			<settings>
+				<filter>text</filter>
+				<sorting>asc</sorting>
+				<label translate="true">ID</label>
+			</settings>
+		</column>
+
+        <column name="name">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Name</label>
+                <editor>
+                    <editorType>text</editorType>
+                    <validation>
+                        <rule name="required-entry" xsi:type="boolean">true</rule>
+                    </validation>
+                </editor>
+            </settings>
+        </column>
+
+        <!-- 3rd column -->
+        <column name="import_mode"
+                class="Magento\Ui\Component\Listing\Columns\Column"
+                component="Magento_Ui/js/grid/columns/select">
+            <argument name="data" xsi:type="array">
+                <item name="options" xsi:type="object">
+                    CreationLabs\WiseXmlImport\Model\Profile\ImportMode\Options
+                </item>
+                <item name="config" xsi:type="array">
+                    <item name="label" xsi:type="string" translate="true">Mode</item>
+                    <item name="dataType" xsi:type="string">select</item>
+                    <item name="filter"  xsi:type="string">false</item>
+                </item>
+            </argument>
+        </column>
+
+        <column name="status" component="Magento_Ui/js/grid/columns/select">
+            <argument name="data" xsi:type="array">
+                <item name="options" xsi:type="object">CreationLabs\WiseXmlImport\Model\Profile\Status\Options</item>
+                <item name="config" xsi:type="array">
+                    <item name="editor" xsi:type="array">
+                        <item name="editorType" xsi:type="string">select</item>
+                    </item>
+                    <item name="filter" xsi:type="string">select</item>
+                    <item name="component" xsi:type="string">Magento_Ui/js/grid/columns/select</item>
+                    <item name="dataType" xsi:type="string">select</item>
+                    <item name="label" translate="true" xsi:type="string">Status</item>
+                </item>
+            </argument>
+        </column>
+
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="filter" xsi:type="string">dateRange</item>
+                    <item name="component" xsi:type="string">Magento_Ui/js/grid/columns/date</item>
+                    <item name="dataType" xsi:type="string">date</item>
+                    <item name="label" xsi:type="string" translate="true">Created At</item>
+                </item>
+            </argument>
+        </column>
+
+        <column name="updated_at" class="Magento\Ui\Component\Listing\Columns\Date">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="filter" xsi:type="string">dateRange</item>
+                    <item name="component" xsi:type="string">Magento_Ui/js/grid/columns/date</item>
+                    <item name="dataType" xsi:type="string">date</item>
+                    <item name="label" xsi:type="string" translate="true">Updated At</item>
+                </item>
+            </argument>
+        </column>
+
+        <actionsColumn name="actions" class="CreationLabs\WiseXmlImport\Ui\Component\Listing\Column\ProfileActions">
+            <settings>
+                <indexField>profile_id</indexField>
+                <resizeEnabled>false</resizeEnabled>
+                <resizeDefaultWidth>107</resizeDefaultWidth>
+            </settings>
+        </actionsColumn>
+	</columns>
+</listing>

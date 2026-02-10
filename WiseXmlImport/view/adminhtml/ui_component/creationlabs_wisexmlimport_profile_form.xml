@@ -1,0 +1,282 @@
+<?xml version="1.0" ?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+	<argument name="data" xsi:type="array">
+		<item name="js_config" xsi:type="array">
+			<item name="provider" xsi:type="string">creationlabs_wisexmlimport_profile_form.profile_form_data_source</item>
+		</item>
+
+		<item name="label" xsi:type="string" translate="true">General Information</item>
+		<item name="template" xsi:type="string">templates/form/collapsible</item>
+	</argument>
+
+	<settings>
+		<buttons>
+			<button name="back" class="CreationLabs\WiseXmlImport\Block\Adminhtml\Profile\Edit\BackButton"/>
+			<button name="delete" class="CreationLabs\WiseXmlImport\Block\Adminhtml\Profile\Edit\DeleteButton"/>
+			<button name="save" class="CreationLabs\WiseXmlImport\Block\Adminhtml\Profile\Edit\SaveButton"/>
+			<button name="save_and_continue" class="CreationLabs\WiseXmlImport\Block\Adminhtml\Profile\Edit\SaveAndContinueButton"/>
+		</buttons>
+
+		<namespace>creationlabs_wisexmlimport_profile_form</namespace>
+		<dataScope>data</dataScope>
+
+		<deps>
+			<dep>creationlabs_wisexmlimport_profile_form.profile_form_data_source</dep>
+		</deps>
+	</settings>
+
+	<dataSource name="profile_form_data_source">
+		<argument name="data" xsi:type="array">
+			<item name="js_config" xsi:type="array">
+				<item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+			</item>
+		</argument>
+
+		<settings>
+			<submitUrl path="*/*/save"/>
+		</settings>
+
+		<dataProvider name="profile_form_data_source" class="CreationLabs\WiseXmlImport\Model\Profile\DataProvider">
+			<settings>
+				<requestFieldName>profile_id</requestFieldName>
+				<primaryFieldName>profile_id</primaryFieldName>
+			</settings>
+		</dataProvider>
+	</dataSource>
+
+	<fieldset name="general">
+		<settings>
+			<label>General settings</label>
+		</settings>
+
+        <field name="status" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="dataType" xsi:type="string">boolean</item>
+                    <item name="formElement" xsi:type="string">checkbox</item>
+                    <item name="prefer" xsi:type="string">toggle</item>
+                    <item name="label" xsi:type="string" translate="true">Enable</item>
+                    <item name="valueMap" xsi:type="array">
+                        <item name="true" xsi:type="string">1</item>
+                        <item name="false" xsi:type="string">0</item>
+                    </item>
+                    <item name="default" xsi:type="string">0</item>
+                    <item name="notice" xsi:type="string">Enable or disable this import profile</item>
+                </item>
+            </argument>
+        </field>
+
+        <field formElement="input" name="cron" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">Profile</item>
+                    <item name="dataType" xsi:type="string">text</item>
+                    <item name="label" xsi:type="string">Cron</item>
+                    <item name="dataScope" xsi:type="string">cron</item>
+                    <item name="notice" xsi:type="string">CRON format - [Minute] [Hour] [Day of the Month] [Month of the Year] [Day of the Week]. "10 */2 * * *" runs on the 10th minute every 2 hours. Default: 0 */5 * * *</item>
+                    <item name="default" xsi:type="string">0 */5 * * *</item>
+                    <item name="validation" xsi:type="array">
+                        <item name="required-entry" xsi:type="boolean">true</item>
+                    </item>
+                </item>
+            </argument>
+        </field>
+
+        <field formElement="input" name="priority" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">Profile</item>
+                    <item name="dataType" xsi:type="string">text</item>
+                    <item name="label" xsi:type="string">Task priority</item>
+                    <item name="dataScope" xsi:type="string">priority</item>
+                    <item name="notice" xsi:type="string">Lower number - higher priority. If two or more profiles are to be scheduled at the same time, only the profile with the highest priority will be scheduled. If two or more profiles have the same job priority, only the lower profile ID task will be created.</item>
+                </item>
+            </argument>
+        </field>
+
+        <field formElement="input" name="name" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">Profile</item>
+                    <item name="dataType" xsi:type="string">text</item>
+                    <item name="label" xsi:type="string">Name</item>
+                    <item name="dataScope" xsi:type="string">name</item>
+                    <item name="validation" xsi:type="array">
+                        <item name="required-entry" xsi:type="boolean">true</item>
+                    </item>
+                    <item name="notice" xsi:type="string">Only seen in the profile and task listing grids</item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="import_mode" sortOrder="30" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="options" xsi:type="object">CreationLabs\WiseXmlImport\Model\Profile\ImportMode\Options</item>
+                <item name="config" xsi:type="array">
+                    <item name="dataType" xsi:type="string">string</item>
+                    <item name="label" xsi:type="string">Import mode</item>
+                    <item name="notice" xsi:type="string">Choose how the import should behave — whether to create products, update stock and price, or only change specific attributes.</item>
+                </item>
+            </argument>
+        </field>
+
+	</fieldset>
+
+    <fieldset name="import">
+        <settings>
+            <label>Import configuration</label>
+        </settings>
+
+        <field name="exporter_id" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">Profile</item>
+                    <item name="notice" xsi:type="string">ID of the exporter in the Wise2Sync system</item>
+                    <item name="dataType" xsi:type="string">text</item>
+                    <item name="dataScope" xsi:type="string">exporter_id</item>
+                    <item name="label" xsi:type="string">Exporter ID</item>
+                    <item name="validation" xsi:type="array">
+                        <item name="required-entry" xsi:type="boolean">true</item>
+                    </item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="import_websites_list" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="options" xsi:type="object">Magento\Config\Model\Config\Source\Website</item>
+                <item name="config" xsi:type="array">
+                    <item name="label" xsi:type="string" translate="true">Import to website(s)</item>
+                    <item name="componentType" xsi:type="string">field</item>
+                    <item name="formElement" xsi:type="string">select</item>
+                    <item name="component" xsi:type="string">Magento_Ui/js/form/element/ui-select</item>
+                    <item name="elementTmpl" xsi:type="string">ui/grid/filters/elements/ui-select</item>
+                    <item name="dataScope" xsi:type="string">import_websites_list</item>
+                    <item name="filterOptions" xsi:type="boolean">true</item>
+                    <item name="showCheckbox" xsi:type="boolean">true</item>
+                    <item name="chipsEnabled" xsi:type="boolean">true</item>
+                    <item name="disableLabel" xsi:type="boolean">true</item>
+                    <item name="multiple" xsi:type="boolean">true</item>
+                    <item name="listens" xsi:type="array">
+                        <item name="newOption" xsi:type="string">toggleOptionSelected</item>
+                    </item>
+                    <item name="notice" xsi:type="string">Website(s) to import products into</item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="import_attributes" sortOrder="30">
+            <argument name="data" xsi:type="array">
+                <item name="options" xsi:type="object">CreationLabs\WiseXml\Model\ProductAttributes\Options</item>
+                <item name="config" xsi:type="array">
+                    <item name="label" xsi:type="string" translate="true">Only import selected attributes</item>
+                    <item name="componentType" xsi:type="string">field</item>
+                    <item name="formElement" xsi:type="string">select</item>
+                    <item name="component" xsi:type="string">Magento_Ui/js/form/element/ui-select</item>
+                    <item name="elementTmpl" xsi:type="string">ui/grid/filters/elements/ui-select</item>
+                    <item name="dataScope" xsi:type="string">import_attributes</item>
+                    <item name="filterOptions" xsi:type="boolean">true</item>
+                    <item name="showCheckbox" xsi:type="boolean">true</item>
+                    <item name="chipsEnabled" xsi:type="boolean">true</item>
+                    <item name="disableLabel" xsi:type="boolean">true</item>
+                    <item name="multiple" xsi:type="boolean">true</item>
+                    <item name="listens" xsi:type="array">
+                        <item name="newOption" xsi:type="string">toggleOptionSelected</item>
+                    </item>
+                    <item name="notice" xsi:type="string">Only the selected attributes (according Wise2Sync App export template) will be updated. Works only with import mode - [3] and [5]. Attention: Media Gallery updates take longer than a standard import. Please allow extra time. </item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="is_auto_enable_products" sortOrder="50">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="dataType" xsi:type="string">boolean</item>
+                    <item name="formElement" xsi:type="string">checkbox</item>
+                    <item name="prefer" xsi:type="string">toggle</item>
+                    <item name="label" xsi:type="string" translate="true">Automatically enable products</item>
+                    <item name="valueMap" xsi:type="array">
+                        <item name="true" xsi:type="string">1</item>
+                        <item name="false" xsi:type="string">0</item>
+                    </item>
+                    <item name="default" xsi:type="string">1</item>
+                    <item name="notice" xsi:type="string">If set to [Yes] - Created/updated products will be automatically enabled (status set to "Enabled"). Default: [Yes]</item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="stock_source_code" sortOrder="10" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="options" xsi:type="object">CreationLabs\WiseXmlImport\Model\Profile\StockSourceCode\Options</item>
+                <item name="config" xsi:type="array">
+                    <item name="dataType" xsi:type="string">string</item>
+                    <item name="label" xsi:type="string">Source for stock</item>
+                    <item name="notice" xsi:type="string">Select the source you want to use for the stock import</item>
+                </item>
+            </argument>
+        </field>
+
+    </fieldset>
+
+    <fieldset name="images">
+        <settings>
+            <label>Image settings</label>
+        </settings>
+
+        <field name="image_limit_per_product" formElement="input" sortOrder="1">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">Profile</item>
+                    <item name="notice" xsi:type="string">Images per product limit (integer value). The first image is downloaded during the import. All other images are downloaded in the background. If you increase the limit, additional images will be downloaded later by background tasks. If you decrease the limit, extra images will not be deleted from already updated products. Default: no limit (empty).</item>
+                    <item name="dataType" xsi:type="string">text</item>
+                    <item name="dataScope" xsi:type="string">image_limit_per_product</item>
+                    <item name="label" xsi:type="string">Image limit per product</item>
+                    <item name="validation" xsi:type="array">
+                        <item name="required-entry" xsi:type="boolean">false</item>
+                    </item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="is_skip_without_images" sortOrder="2">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="dataType" xsi:type="string">boolean</item>
+                    <item name="formElement" xsi:type="string">checkbox</item>
+                    <item name="prefer" xsi:type="string">toggle</item>
+                    <item name="label" xsi:type="string" translate="true">Skip products without images</item>
+                    <item name="valueMap" xsi:type="array">
+                        <item name="true" xsi:type="string">1</item>
+                        <item name="false" xsi:type="string">0</item>
+                    </item>
+                    <item name="default" xsi:type="string">1</item>
+                    <item name="notice" xsi:type="string">If set to [Yes] - only products with images will be imported. Default: [Yes]</item>
+                </item>
+            </argument>
+        </field>
+
+        <field name="image_update_interval_days" formElement="input" sortOrder="3">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">Profile</item>
+                    <item name="dataType" xsi:type="string">number</item>
+                    <item name="dataScope" xsi:type="string">image_update_interval_days</item>
+                    <item name="label" xsi:type="string" translate="true">Check for image update every X days</item>
+                    <item name="default" xsi:type="string">0</item>
+                    <item name="notice" xsi:type="string">
+                        Number of days to wait before checking product images for updates.
+                        Applies only in import mode [1], and in modes [3] and [5] when "Media Gallery" is selected.
+                        Set to 0 or leave empty to always check images.
+                        Example: 7 = images are re-checked once per week.
+                    </item>
+                    <item name="validation" xsi:type="array">
+                        <item name="validate-digits" xsi:type="boolean">true</item>
+                        <item name="greater-than-equals-to" xsi:type="number">0</item>
+                    </item>
+                </item>
+            </argument>
+        </field>
+
+    </fieldset>
+
+</form>
