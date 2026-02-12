@@ -18,6 +18,52 @@ The Wise2Sync Magento 2 modules handle product import and export synchronization
 - **WiseXml** — provides shared logic and base functionality used by both import and export modules.
 
 ---
+
+## 🧠 Import: How It Works (High Level)
+
+A typical import run looks like this:
+
+1) **A task starts** (scheduled by cron or triggered manually from admin).
+2) The module **downloads the export file** from Wise2Sync (based on Exporter ID).
+3) The file is processed in **iterations (chunks)** to reduce timeouts and memory issues.
+4) Products are **created/updated** depending on the import mode and selected attributes.
+5) **Images**:
+   - the first (main) image is handled during import,
+   - additional images are placed into a **queue** and downloaded in the background.
+6) At the end, the module can optionally **disable or mark out of stock** products that were not updated recently (based on configuration).
+
+This design keeps imports stable even for large catalogs.
+
+---
+
+## 🖼️ Import: Images & Background Queue (Important)
+
+When **Download additional images** is enabled, extra product images are downloaded asynchronously using a Magento queue consumer.
+
+You must ensure the consumer is running (recommended via Supervisor/systemd in production):
+
+```bash
+php bin/magento queue:consumers:start wisexmlimport.downloadimages
+```
+
+If additional images are not appearing:
+- confirm the consumer is running,
+- check permissions for `pub/media/` and `var/`,
+- check disk space (images can consume a lot),
+- check `var/log/WiseXml/` for image download errors.
+
+---
+
+## 🧩 Import: Performance & Stability Tips
+
+- Media updates are the slowest part of importing. If you are updating **Media Gallery**, the process will take longer.
+- If imports fail on large runs (timeouts / memory / slow IO), reduce the **product count per iteration** (batch size).
+- Recommended operational approach:
+  - run a **light daily profile** (e.g. price/stock updates),
+  - run a **heavy monthly profile** (full update + optional media refresh).
+
+---
+
 ## ⚙️ System Requirements
 
 - Magento 2.4.4 – 2.4.7-p3 (tested on 2.4.7-p3)
@@ -140,6 +186,9 @@ The modules are now installed and ready to use.
 - Ensure your cron jobs are active for automated imports and exports.  
 - Logs are stored in `var/log/WiseXml/`.  
 - To prevent overlapping processes, only one import/export runs at a time.
+- If an import/export gets stuck (flag left behind after a crash), use:
+  - `php bin/magento wise:import:unflag`
+  - `php bin/magento wise:export:unflag`
 
 ---
 
