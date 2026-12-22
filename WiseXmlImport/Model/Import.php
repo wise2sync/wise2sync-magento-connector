@@ -14,6 +14,7 @@ use CreationLabs\WiseXmlImport\Api\TaskManagerInterface;
 use CreationLabs\WiseXmlImport\Api\TaskRepositoryInterface;
 use CreationLabs\WiseXmlImport\Model\Image\ImageManager;
 use CreationLabs\WiseXmlImport\Model\Import\Cleaner;
+use CreationLabs\WiseXmlImport\Model\Import\FailedProductsRegistry;
 use CreationLabs\WiseXmlImport\Model\Import\ImportAttributeManager;
 use CreationLabs\WiseXmlImport\Model\Import\ImportCategoryManager;
 use CreationLabs\WiseXmlImport\Model\Import\ImportHelper;
@@ -73,6 +74,7 @@ class Import extends DataObject implements ImportInterface
         private readonly QueueCleaner $queueCleaner,
         private readonly Cleaner $cleaner,
         private readonly ProductPreparerFactory $productPreparerFactory,
+        private readonly FailedProductsRegistry $failedProductsRegistry,
     ) {
         $this->flagManager->setFlagFileName(self::FLAG_FILE);
         $this->productPreparer = $this->productPreparerFactory->create([
@@ -167,7 +169,7 @@ class Import extends DataObject implements ImportInterface
 
             $this->disabledItemCount += $this->disabler->disableOldProductsIfNeeded();
 
-            $this->logAndUpdateTask('Product import process finished', true);
+            $this->logAndUpdateTask('Product import process finished' . $this->getFailedProductsSummary(), true);
 
             $this->task = $this->taskRepository->get((int)$this->task->getId());
             $this->importHelper->outputAll(print_r([
@@ -179,7 +181,8 @@ class Import extends DataObject implements ImportInterface
             ], true));
 
             $this->cleanQueueMessagesForImages('failure');
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            // Throwable, not Exception: a PHP Error (TypeError etc.) must also finish the task, otherwise it stays "running"
             $this->output?->writeln('<error>' . $e->getMessage() . '</error>');
             $this->logger->error($e->getMessage());
             $this->updateTask($e->getMessage(), true, TaskManagerInterface::UPDATE_TASK_MESSAGE_MODE_APPEND);
@@ -187,6 +190,20 @@ class Import extends DataObject implements ImportInterface
             return;
         }
         $this->performanceTracker->trackProcess('end', 'Import performance');
+    }
+
+    /**
+     * Products the file chunks did not import (written by ImportRunner), for the final task message.
+     */
+    private function getFailedProductsSummary(): string
+    {
+        try {
+            return $this->failedProductsRegistry->getSummary((int) $this->task->getId());
+        } catch (Throwable $e) {
+            $this->logger->error('Could not read the list of failed products: ' . $e->getMessage());
+
+            return '';
+        }
     }
 
     private function runFixingAction(): void

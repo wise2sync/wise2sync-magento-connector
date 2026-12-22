@@ -23,6 +23,9 @@ class ProductPreparer {
     private array $attributeImportFailures = [];
     private array $categoryImportFailures = [];
     private array $skippedProductSkus = [];
+
+    /** SKU => reason, for the products skipped while preparing (listed in the import task message) */
+    private array $skippedProductReasons = [];
     public array $currentBatchImportedProducts = [];
     private array $disableSkusImmediately = [];
 
@@ -47,6 +50,14 @@ class ProductPreparer {
     public function setAttributeImportFailures(array $attributeImportFailures): void
     {
         $this->attributeImportFailures = $attributeImportFailures;
+    }
+
+    /**
+     * @return array<string, string> SKU => reason
+     */
+    public function getSkippedProductReasons(): array
+    {
+        return $this->skippedProductReasons;
     }
 
     public function getSkippedProductSkusCount(): int
@@ -145,6 +156,7 @@ class ProductPreparer {
 
         if (empty($finalProduct)) {
             $this->skippedProductSkus[] = $incomingProductData[ImportInterface::SKU_FIELD];
+            $this->rememberSkipReason($incomingProductData, 'product data could not be prepared (see the import log)');
             return null;
         }
 
@@ -214,6 +226,7 @@ class ProductPreparer {
 
         if (empty($finalProduct)) {
             $this->skippedProductSkus[] = $incomingProductData[ImportInterface::SKU_FIELD];
+            $this->rememberSkipReason($incomingProductData, 'product data could not be prepared (see the import log)');
             return null;
         }
 
@@ -243,6 +256,7 @@ class ProductPreparer {
         if ($reason !== null) {
             $this->importHelper->outputAll($reason, 'comment');
             $this->skippedProductSkus[] = $incomingProductData[ImportInterface::SKU_FIELD];
+            $this->rememberSkipReason($incomingProductData, $reason);
             return false;
         }
 
@@ -350,6 +364,15 @@ class ProductPreparer {
         return $productData;
     }
 
+    private function rememberSkipReason(array $incomingProductData, string $reason): void
+    {
+        $sku = (string) ($incomingProductData[ImportInterface::SKU_FIELD] ?? '');
+
+        if ($sku !== '' && !isset($this->skippedProductReasons[$sku])) {
+            $this->skippedProductReasons[$sku] = $reason;
+        }
+    }
+
     private function shouldSkipProductWithoutImages(array $productData): bool
     {
         return $this->imageManager->productHasImages($productData) === false && $this->profile->getIsSkipWithoutImages() === true;
@@ -421,12 +444,14 @@ class ProductPreparer {
         if (!$urlKey || $this->currentImportGroup === 'update') {
             $this->importHelper->outputAll("Product with SKU: {$incomingProductData[ImportInterface::SKU_FIELD]} - skipped. Reason: Url key cannot be created.",'comment');
             $this->skippedProductSkus[] = $incomingProductData[ImportInterface::SKU_FIELD];
+            $this->rememberSkipReason($incomingProductData, 'URL key cannot be created');
             return null;
         }
 
         if (mb_strlen($urlKey, 'UTF-8') > ImportInterface::MAX_STRING_LENGTH) {
             $this->importHelper->outputAll("Product with SKU: {$incomingProductData[ImportInterface::SKU_FIELD]} - skipped. Reason: Url key too long.",'comment');
             $this->skippedProductSkus[] = $incomingProductData[ImportInterface::SKU_FIELD];
+            $this->rememberSkipReason($incomingProductData, 'URL key too long');
             return null;
         }
 

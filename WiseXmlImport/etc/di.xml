@@ -36,6 +36,10 @@
     <type name="Magento\CatalogImportExport\Model\Import\Uploader">
         <plugin name="CreationLabs_WiseXmlImport::image_uploader_fixer" type="CreationLabs\WiseXmlImport\Plugin\Magento\CatalogImportExport\Model\Import\UploaderPlugin"/>
     </type>
+    <!-- Skip faulty rows instead of stopping the whole product import (only while SkipErrorsMode is enabled) -->
+    <type name="Magento\ImportExport\Model\Import\ErrorProcessing\ProcessingErrorAggregator">
+        <plugin name="CreationLabs_WiseXmlImport::skip_error_rows" type="CreationLabs\WiseXmlImport\Plugin\Magento\ImportExport\Model\Import\ErrorProcessing\ProcessingErrorAggregatorPlugin"/>
+    </type>
 
     <!-- CLI Commands -->
     <type name="Magento\Framework\Console\CommandList">
