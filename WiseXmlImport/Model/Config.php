@@ -178,7 +178,7 @@ class Config implements ConfigInterface
      * @return string
      * @author CreationLabs
      */
-    private function getConfigValue(string $field, int $storeId = null): string
+    private function getConfigValue(string $field, ?int $storeId = null): string
     {
         return (string) $this->scopeConfig->getValue($field, ScopeInterface::SCOPE_STORE, $storeId);
     }
@@ -189,7 +189,7 @@ class Config implements ConfigInterface
      * @return bool
      * @author CreationLabs
      */
-    private function getIsConfig(string $field, int $storeId = null): bool
+    private function getIsConfig(string $field, ?int $storeId = null): bool
     {
         return $this->scopeConfig->isSetFlag($field, ScopeInterface::SCOPE_STORE, $storeId);
     }

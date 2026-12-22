@@ -226,7 +226,7 @@ class Import extends DataObject implements ImportInterface
     /**
      * @throws FileSystemException
      */
-    private function downloadImportFile(string $nameOfExistingFile = null): void
+    private function downloadImportFile(?string $nameOfExistingFile = null): void
     {
         $this->performanceTracker->trackProcess('start', 'downloadImportFile');
         $pathOfExistingFile = $this->directoryList->getPath('var') .  '/wisexml/' . $nameOfExistingFile;
@@ -315,7 +315,7 @@ class Import extends DataObject implements ImportInterface
      * @author CreationLabs
      */
     private function updateTask(
-        string $statusMessage = null,
+        ?string $statusMessage = null,
         bool $finish = false,
         string $messageMode = TaskManagerInterface::UPDATE_TASK_MESSAGE_MODE_SET
     ): void {

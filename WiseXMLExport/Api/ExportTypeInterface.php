@@ -18,7 +18,7 @@ interface ExportTypeInterface
      * @return void;
      * @author CreationLabs
      */
-    public function export(string $hash = null): void;
+    public function export(?string $hash = null): void;
 
     /**
      * @param array $productData

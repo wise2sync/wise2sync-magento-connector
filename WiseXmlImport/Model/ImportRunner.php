@@ -260,7 +260,7 @@ class ImportRunner {
      * @author CreationLabs
      */
     private function updateTask(
-        string $statusMessage = null,
+        ?string $statusMessage = null,
         bool $finish = false,
         string $messageMode = TaskManagerInterface::UPDATE_TASK_MESSAGE_MODE_SET
     ): void {

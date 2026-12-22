@@ -152,7 +152,7 @@ interface TaskManagerInterface
      */
     public function update(
         TaskInterface $task,
-        string $statusMessage = null,
+        ?string $statusMessage = null,
         string $messageMode = TaskManagerInterface::UPDATE_TASK_MESSAGE_MODE_SET,
         bool $finish = false,
         ?int $processed = null,
