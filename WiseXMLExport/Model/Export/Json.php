@@ -57,7 +57,7 @@ class Json extends DataObject implements ExportTypeInterface
      * @throws FileSystemException
      * @author CreationLabs
      */
-    public function export(string $hash = null): void
+    public function export(?string $hash = null): void
     {
         $exportFullPath = $this->getFullFilePath($hash);
 
@@ -72,7 +72,7 @@ class Json extends DataObject implements ExportTypeInterface
     /**
      * @throws FileSystemException
      */
-    public function removeFile(string $hash = null): void
+    public function removeFile(?string $hash = null): void
     {
         $exportFullPath = $this->getFullFilePath($hash);
         if (file_exists($exportFullPath)) {
@@ -145,7 +145,7 @@ class Json extends DataObject implements ExportTypeInterface
      * @throws FileSystemException
      * @author CreationLabs
      */
-    public function appendBatch(array $batchData, string $hash = null): void
+    public function appendBatch(array $batchData, ?string $hash = null): void
     {
         $exportFullPath = $this->getFullFilePath($hash);
 
@@ -189,7 +189,7 @@ class Json extends DataObject implements ExportTypeInterface
      * @return void
      * @throws FileSystemException
      */
-    public function finalizeExport(string $hash = null): void
+    public function finalizeExport(?string $hash = null): void
     {
         $exportFullPath = $this->getFullFilePath($hash);
 

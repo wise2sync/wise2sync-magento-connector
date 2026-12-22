@@ -191,7 +191,7 @@ class Disable extends DataObject implements ProductDisableInterface
      * @throws Exception
      * @author CreationLabs
      */
-    public function disableProducts(array $skus = null): int
+    public function disableProducts(?array $skus = null): int
     {
         if ($skus) {
             $this->setSkusForDisabling($skus);

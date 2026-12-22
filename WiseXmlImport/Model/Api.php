@@ -199,13 +199,20 @@ class Api extends DataObject implements ApiInterface
         $file = fopen($dataSource, 'r');
         $headers = array_map(
             static function ($string) {
-                return trim($string);
+                return trim((string) $string);
             },
-            (array)fgetcsv($file)
+            (array)fgetcsv($file, null, ',', '"', '\\')
         );
 
         while (!feof($file)) {
-            $row = array_map('trim', (array)fgetcsv($file));
+            $row = fgetcsv($file, null, ',', '"', '\\');
+
+            // End of file or a blank line ([null]): nothing to import
+            if ($row === false || $row === [null]) {
+                continue;
+            }
+
+            $row = array_map(static fn($value) => trim((string) $value), $row);
 
             if (count($headers) !== count($row)) {
                 continue;
@@ -213,6 +220,8 @@ class Api extends DataObject implements ApiInterface
 
             yield array_combine($headers, $row);
         }
+
+        fclose($file);
     }
 
     /**
@@ -224,12 +233,14 @@ class Api extends DataObject implements ApiInterface
     public function getHeaders($dataSource): array
     {
         $file = fopen($dataSource, 'r');
+        $headers = (array)fgetcsv($file, null, ',', '"', '\\');
+        fclose($file);
 
         return array_map(
             static function ($string) {
-                return trim($string);
+                return trim((string) $string);
             },
-            (array)fgetcsv($file)
+            $headers
         );
     }
 

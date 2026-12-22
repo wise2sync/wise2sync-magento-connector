@@ -437,7 +437,7 @@ class Export extends DataObject implements ExportInterface
      *
      * @author CreationLabs
      */
-    private function _updateTask(TaskInterface $task, string $statusMessage = null, bool $finish = false): void
+    private function _updateTask(TaskInterface $task, ?string $statusMessage = null, bool $finish = false): void
     {
         if ($statusMessage) {
             $task->setMessage($statusMessage);

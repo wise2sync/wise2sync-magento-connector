@@ -11,8 +11,10 @@ use CreationLabs\WiseXmlImport\Api\TaskManagerInterface;
 use CreationLabs\WiseXmlImport\Api\TaskRepositoryInterface;
 use CreationLabs\WiseXmlImport\Exception\ImageDownloadException;
 use CreationLabs\WiseXmlImport\Model\Image\ImageManager;
+use CreationLabs\WiseXmlImport\Model\Import\FailedProductsRegistry;
 use CreationLabs\WiseXmlImport\Model\Import\ImportHelper;
 use CreationLabs\WiseXmlImport\Model\Import\PerformanceTracker;
+use CreationLabs\WiseXmlImport\Model\Import\SkipErrorsMode;
 use CreationLabs\WiseXmlImport\Model\Product\ProductEnabler;
 use CreationLabs\WiseXmlImport\Model\Product\ProductPreparer;
 use CreationLabs\WiseXmlImport\Model\Product\ProductPreparerFactory;
@@ -24,6 +26,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Filesystem\DirectoryList;
 use Magento\ImportExport\Model\Import as ProductImport;
+use Magento\ImportExport\Model\Import\ErrorProcessing\ProcessingError;
 use Magento\ImportExport\Model\ResourceModel\Import\Data as ImportData;
 use Magento\InventoryImportExport\Model\Import\Sources;
 use Psr\Log\LoggerInterface;
@@ -47,6 +50,11 @@ class ImportRunner {
     private int $skippedProductSkusCount = 0;
     private array $skusForStockEnablingInAllViews = [];
 
+    /** Row number in the current product bunches => SKU (to name the rows Magento rejected) */
+    private array $currentFileRowSkus = [];
+
+    /** SKU => reason, for products of this file that were not imported */
+    private array $failedProducts = [];
 
     public function __construct(
         private TaskInterface $task,
@@ -68,6 +76,8 @@ class ImportRunner {
         private readonly ImportData $importData,
         private readonly ProductEnabler $productEnabler,
         private readonly DirectoryList $directoryList,
+        private readonly SkipErrorsMode $skipErrorsMode,
+        private readonly FailedProductsRegistry $failedProductsRegistry,
     ) {
         $this->productPreparer = $this->productPreparerFactory->create([
             'profile' => $profile
@@ -98,8 +108,10 @@ class ImportRunner {
             $this->initiateProductImport();
         } catch (Throwable $e) {
             $this->logErrorAboutImportStep($e, '1');
+            $this->saveFailedProducts();
             return;
         }
+        $this->saveFailedProducts();
 
         try {
             $this->initiateStocksImport();
@@ -140,7 +152,7 @@ class ImportRunner {
                 'Disabled products count' => $this->disabledItemCount,
             ], true));
 
-            $this->getImportErrorMessages();
+            $this->getImportErrorMessages(self::IMPORT_CHANNEL_CATALOG);
 
         } catch (Throwable $e) {
             $this->importLogger->error($e->getMessage());
@@ -162,7 +174,7 @@ class ImportRunner {
             $this->fillImportExportDataTableForImport(self::IMPORT_CHANNEL_STOCKS);
             $this->doActualImport(self::IMPORT_CHANNEL_STOCKS);
             $this->productEnabler->enableEverywhere($this->skusForStockEnablingInAllViews);
-            $this->getImportErrorMessages();
+            $this->getImportErrorMessages(self::IMPORT_CHANNEL_STOCKS);
         } catch (Throwable $e) {
             $this->importLogger->error($e->getMessage());
             $this->importLogger->debug($e->getTraceAsString());
@@ -248,7 +260,7 @@ class ImportRunner {
      * @author CreationLabs
      */
     private function updateTask(
-        string $statusMessage = null,
+        ?string $statusMessage = null,
         bool $finish = false,
         string $messageMode = TaskManagerInterface::UPDATE_TASK_MESSAGE_MODE_SET
     ): void {
@@ -288,7 +300,7 @@ class ImportRunner {
         $this->updateTask($basicMessage, false, TaskManagerInterface::UPDATE_TASK_MESSAGE_MODE_APPEND);
     }
 
-    public function getImportErrorMessages(): void
+    public function getImportErrorMessages(string $importChannel = self::IMPORT_CHANNEL_CATALOG): void
     {
         try {
             $errorAggregator = $this->productImportProxy->getErrorAggregator();
@@ -299,13 +311,26 @@ class ImportRunner {
 
                 $errors = $errorAggregator->getAllErrors();
                 foreach ($errors as $key => $error) {
+                    $sku = $importChannel === self::IMPORT_CHANNEL_CATALOG && $error->getRowNumber() !== null
+                        ? ($this->currentFileRowSkus[$error->getRowNumber()] ?? null)
+                        : null;
+
                     $this->importHelper->outputAll(print_r([
+                        'sku' => $sku,
                         'message' => $error->getErrorMessage(),
                         'rowNumber' => $error->getRowNumber(),
                         'columnName' => $error->getColumnName(),
                         'errorCode' => $error->getErrorCode(),
-                        'error' => $error
+                        'errorLevel' => $error->getErrorLevel(),
                     ], true), 'comment');
+
+                    // Only critical errors reject the row; a not-critical one (e.g. an image) still imports the product
+                    if ($sku !== null && $sku !== '' && $error->getErrorLevel() === ProcessingError::ERROR_LEVEL_CRITICAL) {
+                        $this->registerFailedProduct(
+                            (string) $sku,
+                            (string) $error->getErrorMessage() . ($error->getColumnName() ? ' (' . $error->getColumnName() . ')' : '')
+                        );
+                    }
                 }
             }
 //-------------------------------------------------------------------------------
@@ -315,6 +340,35 @@ class ImportRunner {
 
         } catch (Throwable $e) {
             $this->importHelper->outputAll('Error retrieving import errors.', 'error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Remembers a product that was not imported, so it is left out of the stock import and listed in the task message.
+     */
+    private function registerFailedProduct(string $sku, string $reason): void
+    {
+        if ($sku === '' || isset($this->failedProducts[$sku])) {
+            return;
+        }
+
+        $this->failedProducts[$sku] = $reason;
+        $this->importLogger->warning(sprintf('Product %s was not imported: %s', $sku, $reason));
+    }
+
+    /**
+     * Saves this file's failed products (incl. the ones ProductPreparer skipped) for the task message.
+     */
+    private function saveFailedProducts(): void
+    {
+        foreach ($this->productPreparer->getSkippedProductReasons() as $sku => $reason) {
+            $this->registerFailedProduct((string) $sku, $reason);
+        }
+
+        try {
+            $this->failedProductsRegistry->add((int) $this->task->getId(), $this->failedProducts);
+        } catch (Throwable $e) {
+            $this->importHelper->outputAll('Could not save the list of failed products.', 'error', $e->getMessage());
         }
     }
 
@@ -343,6 +397,9 @@ class ImportRunner {
             $this->importHelper->outputAll($productsCount.' products found in CSV');
             $bunch = [];
             $iteration = 0;
+            if ($importChannel === self::IMPORT_CHANNEL_CATALOG) {
+                $this->currentFileRowSkus = [];
+            }
 
             foreach ($this->api->getRow($this->sourceFile) as $incomingProductData) {
                 $progressBar?->advance();
@@ -360,6 +417,11 @@ class ImportRunner {
                 }
 
                 if ($importChannel === self::IMPORT_CHANNEL_STOCKS) {
+                    // Magento rejected this product row, so it does not exist: no stock row for it
+                    if (isset($this->failedProducts[$incomingProductData[ImportInterface::SKU_FIELD] ?? ''])) {
+                        continue;
+                    }
+
                     try {
                         $preparedProductData = $this->productPreparer->prepareStockData($incomingProductData);
                         if ($preparedProductData !== null) {
@@ -372,11 +434,28 @@ class ImportRunner {
                     }
                 }
 
-                if (
-                    empty($preparedProductData) ||
-                    ($this->currentImportGroup === self::IMPORT_GROUP_CREATE && !isset($preparedProductData['image']))
-                ) {
+                if (empty($preparedProductData)) {
                     continue;
+                }
+
+                // New products without a main image are skipped only when the profile says so
+                // ("Skip products without images"); ProductPreparer already applies that setting.
+                if (
+                    $importChannel === self::IMPORT_CHANNEL_CATALOG
+                    && $this->currentImportGroup === self::IMPORT_GROUP_CREATE
+                    && !isset($preparedProductData['image'])
+                    && $this->profile->getIsSkipWithoutImages()
+                ) {
+                    $this->registerFailedProduct(
+                        (string) ($preparedProductData[ImportInterface::SKU_FIELD] ?? ''),
+                        'no main image ("Skip products without images" is on)'
+                    );
+                    continue;
+                }
+
+                if ($importChannel === self::IMPORT_CHANNEL_CATALOG) {
+                    $this->currentFileRowSkus[$iteration] = $preparedProductData[ImportInterface::SKU_FIELD]
+                        ?? $incomingProductData[ImportInterface::SKU_FIELD] ?? '';
                 }
                 $bunch[$iteration] = $preparedProductData;
                 $iteration++;
@@ -461,7 +540,15 @@ class ImportRunner {
 
         switch ($importChannel){
             case self::IMPORT_CHANNEL_CATALOG:
-                $this->runImportWithRetry(fn() => $this->productImportProxy->importData(), $importChannel);
+                // A faulty product row is skipped on its own instead of stopping the import of all following rows
+                $this->runImportWithRetry(function () {
+                    $this->skipErrorsMode->enable();
+                    try {
+                        $this->productImportProxy->importData();
+                    } finally {
+                        $this->skipErrorsMode->disable();
+                    }
+                }, $importChannel);
                 break;
             case self::IMPORT_CHANNEL_STOCKS:
                 $this->runImportWithRetry(fn() => $this->sourceImport->importData(), $importChannel);
@@ -494,7 +581,7 @@ class ImportRunner {
                     continue;
                 }
 
-                $this->getImportErrorMessages();
+                $this->getImportErrorMessages($label);
                 $errorMessage = 'Error : ' . $message . ' | Exception Trace: ' . $e->getTraceAsString();
                 $this->importHelper->outputAll("Error importing {$this->currentImportGroup}-group ($label)", 'error', $errorMessage);
                 throw new \RuntimeException("Error importing {$this->currentImportGroup}-group ($label): $errorMessage");

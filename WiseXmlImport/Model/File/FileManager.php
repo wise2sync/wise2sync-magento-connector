@@ -30,7 +30,7 @@ class FileManager {
             throw new RuntimeException('Unable to open CSV file.');
         }
 
-        $header = fgetcsv($file);
+        $header = fgetcsv($file, null, ',', '"', '\\');
         $skuIndex = array_search('sku', array_map('strtolower', $header));
         $stockIndex = array_search('qty', array_map('strtolower', $header), true);
         if ($skuIndex === false) {
@@ -50,7 +50,7 @@ class FileManager {
         $allSkusAndSuppliersInDatabase = $this->productManager->getAllSkusAndSuppliersInDatabase();
 
         while (!feof($file)) {
-            $line = fgetcsv($file);
+            $line = fgetcsv($file, null, ',', '"', '\\');
             if (!$line || count($line) !== count($header)) {
                 continue;
             }
@@ -91,11 +91,11 @@ class FileManager {
                     throw new RuntimeException("Unable to create batch file: $batchPath");
                 }
 
-                fputcsv($batchFiles[$type], $header);
+                fputcsv($batchFiles[$type], $header, ',', '"', '\\');
                 $outputFiles[$type][] = $batchPath;
             }
 
-            fputcsv($batchFiles[$type], $line);
+            fputcsv($batchFiles[$type], $line, ',', '"', '\\');
             $lineCounters[$type]++;
 
             $allSkusAndSuppliersThatIsUnique[$sku][] = $supplier;

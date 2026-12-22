@@ -2,8 +2,11 @@
 
 namespace CreationLabs\WiseXmlImport\Console\Import;
 
+use Magento\Framework\App\Area;
 use Magento\Framework\App\State;
 use Magento\Framework\Console\Cli;
+use Magento\Framework\ObjectManager\ConfigLoaderInterface;
+use Magento\Framework\ObjectManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -14,7 +17,9 @@ class ImportChunkCommand extends Command
 {
     public function __construct(
         private readonly State $appState,
-        private readonly ImportRunner $importRunner
+        private readonly ImportRunner $importRunner,
+        private readonly ObjectManagerInterface $objectManager,
+        private readonly ConfigLoaderInterface $configLoader
     ) {
         parent::__construct();
     }
@@ -32,7 +37,11 @@ class ImportChunkCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->appState->setAreaCode('adminhtml');
+        $this->appState->setAreaCode(Area::AREA_ADMINHTML);
+        // Load the adminhtml DI configuration as well: setting the area code alone enables adminhtml plugins without
+        // their arguments (e.g. Magento_MediaGalleryIntegration SaveImageInformation needs $imageExtensions), and then
+        // every main image fails with "mediaUrlNotAvailable", which also stops the rest of the product import.
+        $this->objectManager->configure($this->configLoader->load(Area::AREA_ADMINHTML));
 
         $file = $input->getOption('file');
         $iterationNo = $input->getOption('iterationNo');

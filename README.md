@@ -64,6 +64,20 @@ If additional images are not appearing:
 
 ---
 
+## 🚫 Import: Skipped Products
+
+A product row that Magento rejects (for example an invalid value or a duplicate URL key) is skipped on its own; the other products in the file are still imported.
+
+When the import finishes, the task message (**Wise XML Import → Import Tasks**) lists the products that were not imported, with the reason (first 20). The full list for each task is in:
+
+```
+var/log/WiseXml/Import/FailedProducts/failed_products_task_<task ID>.json
+```
+
+New products without a main image are skipped only when **Skip products without images** is enabled in the import profile.
+
+---
+
 ## ⚙️ System Requirements
 
 - Magento 2.4.4 – 2.4.7-p3 (tested on 2.4.7-p3)
